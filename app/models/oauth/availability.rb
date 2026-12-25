@@ -63,7 +63,7 @@ module Oauth::Availability
   mattr_accessor :reviewer_predicates, default: []
 
   def acceptance_enabled?(client_id = nil)
-    accepting? || piloted?(client_id)
+    !SingleSignOn.configured? && (accepting? || piloted?(client_id))
   end
 
   def issuance_enabled?(client_id = nil)
@@ -139,7 +139,13 @@ module Oauth::Availability
   # The clients whose tokens are honored, as a relation, for code that weighs
   # many grants at once rather than one presented token.
   def accepted_clients
-    accepting? ? Oauth::Client.all : Oauth::Client.where(client_id: pilot_client_ids)
+    if SingleSignOn.configured?
+      Oauth::Client.none
+    elsif accepting?
+      Oauth::Client.all
+    else
+      Oauth::Client.where(client_id: pilot_client_ids)
+    end
   end
 
   private

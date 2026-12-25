@@ -1,6 +1,7 @@
 class Sessions::MagicLinksController < ApplicationController
   disallow_account_scope
   require_unauthenticated_access
+  before_action :ensure_sign_in_without_single_sign_on_allowed
   ignores_idempotency_keys because: "A sign-in code is spent once by its own rule, and nobody is signed in to scope a key to"
   rate_limit to: 10, within: 15.minutes, only: :create, with: :rate_limit_exceeded
   before_action :ensure_that_email_address_pending_authentication_exists

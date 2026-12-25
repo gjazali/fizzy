@@ -1,5 +1,6 @@
 class TransferTokensController < ApplicationController
   disallow_oauth_grants
+  before_action -> { head :not_found if SingleSignOn.configured? }
 
   def create
     Current.identity.regenerate_transfer_token

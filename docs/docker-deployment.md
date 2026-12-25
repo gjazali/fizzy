@@ -158,6 +158,10 @@ This is for convenience: typically when you self-host you'll be running a single
 
 If you do want to allow multiple accounts to be created in your instance, set `MULTI_TENANT=true`
 
+#### Single sign-on (optional)
+
+Fizzy can sign people in through an OpenID Connect identity provider. To do so, set `SINGLE_SIGN_ON_ISSUER`, `SINGLE_SIGN_ON_CLIENT_ID`, `SINGLE_SIGN_ON_CLIENT_SECRET`, and `SINGLE_SIGN_ON_ADMIN_GROUP`. For all the steps, refer to the [Single sign-on with OpenID Connect](single-sign-on.md) documentation.
+
 #### OAuth (optional)
 
 Fizzy includes an OAuth 2.1 authorization server so that tools such as MCP clients can connect to your account without a personal access token. It is off by default: while it is off, the OAuth discovery, registration, authorization and token endpoints answer 404, and tokens issued through OAuth are not accepted. Personal access tokens work either way.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_10_19_150000) do
+ActiveRecord::Schema[8.2].define(version: 2026_10_20_120000) do
   create_table "accesses", id: :uuid, charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.datetime "accessed_at"
     t.uuid "account_id", null: false
@@ -65,6 +65,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_10_19_150000) do
     t.datetime "created_at", null: false
     t.bigint "external_account_id"
     t.string "name", null: false
+    t.string "single_sign_on_group", collation: "utf8mb4_0900_bin"
     t.datetime "updated_at", null: false
     t.index ["external_account_id"], name: "index_accounts_on_external_account_id", unique: true
   end
@@ -375,6 +376,16 @@ ActiveRecord::Schema[8.2].define(version: 2026_10_19_150000) do
     t.index ["refresh_token"], name: "index_identity_access_tokens_on_refresh_token", unique: true
     t.index ["refresh_token_digest"], name: "index_identity_access_tokens_on_refresh_token_digest", unique: true
     t.index ["token_digest"], name: "index_identity_access_tokens_on_token_digest", unique: true
+  end
+
+  create_table "identity_single_sign_on_links", id: :uuid, charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.uuid "identity_id", null: false
+    t.string "issuer", null: false, collation: "utf8mb4_0900_bin"
+    t.string "subject", null: false, collation: "utf8mb4_0900_bin"
+    t.datetime "updated_at", null: false
+    t.index ["identity_id", "issuer"], name: "index_identity_single_sign_on_links_on_identity_id_and_issuer", unique: true
+    t.index ["issuer", "subject"], name: "index_identity_single_sign_on_links_on_issuer_and_subject", unique: true
   end
 
   create_table "identity_transfers", id: :uuid, charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -778,6 +789,9 @@ ActiveRecord::Schema[8.2].define(version: 2026_10_19_150000) do
     t.datetime "created_at", null: false
     t.uuid "identity_id", null: false
     t.string "ip_address"
+    t.datetime "single_sign_on_authenticated_at"
+    t.text "single_sign_on_groups", size: :medium
+    t.string "single_sign_on_issuer", collation: "utf8mb4_0900_bin"
     t.datetime "updated_at", null: false
     t.string "user_agent", limit: 4096
     t.index ["identity_id"], name: "index_sessions_on_identity_id"

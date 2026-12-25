@@ -43,6 +43,7 @@ class Oauth::AuthorizationsController < Oauth::BaseController
   # redirect are checked (answer_prompt).
   before_action :save_oauth_return_url, unless: :silent_request?
   before_action :require_authentication, unless: :silent_request?
+  before_action :require_single_sign_on_session, unless: :silent_request?
   before_action :authenticate_without_prompting, if: :silent_request?
   disallow_oauth_grants
 

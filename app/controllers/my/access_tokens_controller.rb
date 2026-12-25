@@ -3,6 +3,7 @@ class My::AccessTokensController < ApplicationController
 
   skip_before_action :require_account
   disallow_oauth_grants
+  before_action -> { head :not_found if SingleSignOn.configured? }
 
   def index
     @access_tokens = my_access_tokens.order(created_at: :desc)

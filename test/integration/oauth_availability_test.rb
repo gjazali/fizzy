@@ -299,6 +299,39 @@ class OauthAvailabilityTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "single sign-on turns off OAuth discovery, authorization, token issuance, and bearer acceptance" do
+    client = oauth_clients(:mcp_client)
+    token = identities(:david).access_tokens.create!(oauth_client: client, permission: :read)
+
+    with_single_sign_on do
+      with_oauth_availability acceptance: true, issuance: true, pilot_client_ids: [ client.client_id ] do
+        assert_empty Oauth::Availability.accepted_clients
+
+        untenanted do
+          get "/.well-known/oauth-authorization-server"
+          assert_response :not_found
+
+          get "/.well-known/oauth-protected-resource"
+          assert_response :not_found
+
+          get new_oauth_authorization_path, params: authorization_params
+          assert_response :not_found
+
+          post oauth_token_path, params: token_params, as: :json
+          assert_response :not_found
+        end
+
+        get user_path(users(:david)), env: bearer(token.raw_token), as: :json
+        assert_response :unauthorized
+
+        assert_difference "Identity::AccessToken.count", -1 do
+          untenanted { post oauth_revocation_path, params: { token: token.raw_token, client_id: client.client_id } }
+        end
+        assert_response :success
+      end
+    end
+  end
+
   private
     def authorization_params
       {

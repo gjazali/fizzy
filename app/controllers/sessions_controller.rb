@@ -3,6 +3,8 @@ class SessionsController < ApplicationController
 
   disallow_account_scope
   require_unauthenticated_access except: :destroy
+  skip_before_action :require_single_sign_on_session, only: :destroy
+  before_action :ensure_sign_in_without_single_sign_on_allowed, only: :create
   ignores_idempotency_keys because: "Signing in starts a session or sends a code, and nobody is signed in to scope a key to"
   rate_limit to: 10, within: 3.minutes, only: :create, with: :rate_limit_exceeded
 
