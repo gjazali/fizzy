@@ -178,6 +178,13 @@ Apps that register themselves (dynamic client registration, which Cursor, Claude
 
 Plain `http` is refused for anything but those device addresses. Hosted clients, such as VS Code's, call back over `https`, so there's no list of hosts to keep. Because anyone can register an app, the consent screen names the app by the host it sends people back to and says the app hasn't been checked.
 
+#### Polling intervals (optional)
+
+Fizzy checks the database for new background jobs and live updates every 0.1 seconds. These checks continue even if Fizzy is idle. On a small server, you can set longer intervals to use less CPU.
+
+- `JOB_POLLING_INTERVAL`: The number of seconds between checks for new background jobs. The default is `0.1`.
+- `CABLE_POLLING_INTERVAL`: The number of seconds between checks for live updates. The default is `0.1`.
+
 ## Importing an existing Fizzy account
 
 You can move an account between Fizzy instances by exporting it on the old instance and uploading the export zip to the new one during signup.

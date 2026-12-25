@@ -39,6 +39,8 @@ env:
     # SINGLE_SIGN_ON_PROVIDER_NAME: Acme SSO
     # SINGLE_SIGN_ON_ADMIN_GROUP: /fizzy/admins
     # SINGLE_SIGN_ON_ACCOUNT_ADMIN_SUBGROUP: admins
+    # JOB_POLLING_INTERVAL: 0.1 # Seconds between checks for new background jobs
+    # CABLE_POLLING_INTERVAL: 0.1 # Seconds between checks for live updates
 
 
 #-- General configuration --#
