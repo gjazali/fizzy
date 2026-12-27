@@ -1,6 +1,8 @@
 class Storage::MaterializeJob < ApplicationJob
+  include ConcurrencyLimited
+
   queue_as :backend
-  limits_concurrency to: 1, key: ->(owner) { owner }
+  limits_concurrency key: ->(owner) { owner }, coalesce: true
 
   discard_on ActiveJob::DeserializationError
 

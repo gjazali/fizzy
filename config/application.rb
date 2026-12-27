@@ -68,8 +68,6 @@ module Fizzy
     config.action_pack.passkey.draw_routes = false
     config.action_pack.passkey.challenge_url = -> { my_passkey_challenge_path(script_name: "") }
 
-    config.mission_control.jobs.http_basic_auth_enabled = false
-
     # The protected resources an OAuth grant may name as its audience (RFC 8707),
     # besides Fizzy's own API: the hosted MCP server's resource URL, e.g.
     # https://mcp.fizzy.do/mcp. Exact strings, separated by commas or spaces.

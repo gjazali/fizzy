@@ -2,17 +2,16 @@ require "test_helper"
 require "puma/configuration"
 
 class PumaConfigTest < ActiveSupport::TestCase
-  test "no local environment runs Solid Queue inside Puma" do
-    %w[ development test ].each do |env|
+  test "puma loads tmp_restart cleanly across environments" do
+    %w[ development test production ].each do |env|
       plugins = puma_plugins_for(env)
 
-      assert_includes plugins, :tmp_restart, "#{env}: this probe found no plugins at all"
-      assert_not_includes plugins, :solid_queue, "#{env}: Puma would fork a supervisor with no queue database to serve it"
+      assert_includes plugins, :tmp_restart, "#{env}: expected tmp_restart plugin"
     end
   end
 
   private
-    KNOWN_PLUGINS = %i[ tmp_restart solid_queue ]
+    KNOWN_PLUGINS = %i[ tmp_restart ]
 
     def puma_plugins_for(env)
       with_rails_env(env) do

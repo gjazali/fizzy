@@ -1,0 +1,9 @@
+<% sidekiq_concurrency = ENV["SIDEKIQ_CONCURRENCY"].to_s.strip %>
+concurrency: <%= sidekiq_concurrency.empty? ? 5 : Integer(sidekiq_concurrency) %>
+
+queues:
+  - default
+  - mailers
+  - webhooks
+  - backend
+  - incineration

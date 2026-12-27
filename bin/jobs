@@ -1,6 +1,12 @@
 #!/usr/bin/env ruby
 
-require_relative "../config/environment"
-require "solid_queue/cli"
+require_relative "../lib/fizzy"
+Fizzy.configure_bundle
 
-SolidQueue::Cli.start(ARGV)
+require_relative "../config/boot"
+
+unless ARGV.any? { |arg| arg == "-C" || arg == "--config" || arg.start_with?("--config=") }
+  ARGV.unshift("-C", File.expand_path("../config/sidekiq.yml", __dir__))
+end
+
+load Gem.bin_path("sidekiq", "sidekiq")

@@ -1,8 +1,11 @@
 class Storage::ReconcileJob < ApplicationJob
+  include ConcurrencyLimited
+
   class ReconcileAborted < StandardError; end
 
   queue_as :backend
-  limits_concurrency to: 1, key: ->(owner) { owner }
+  sidekiq_options retry: false
+  limits_concurrency key: ->(owner) { owner }, coalesce: true
 
   discard_on ActiveJob::DeserializationError
 

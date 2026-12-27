@@ -297,6 +297,6 @@ Rails.application.routes.draw do
     platform: /android|ios/, version: /\d+/
 
   namespace :admin do
-    mount MissionControl::Jobs::Engine, at: "/jobs"
+    mount Admin::SidekiqWeb, at: "/jobs"
   end
 end

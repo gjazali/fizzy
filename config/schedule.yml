@@ -1,0 +1,113 @@
+# Application functionality: notifications and summaries
+deliver_bundled_notifications:
+  cron: "*/30 * * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "deliver_bundled_notifications"
+  queue: "backend"
+
+# Application cleanup
+auto_postpone_all_due:
+  cron: "50 * * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "auto_postpone_all_due"
+  queue: "backend"
+
+delete_unused_tags:
+  cron: "2 4 * * *"
+  class: "DeleteUnusedTagsJob"
+  queue: "default"
+
+# Operations cleanup
+cleanup_webhook_deliveries:
+  cron: "*/15 * * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "cleanup_webhook_deliveries"
+  queue: "backend"
+
+cleanup_magic_links:
+  cron: "0 */4 * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "cleanup_magic_links"
+  queue: "backend"
+
+cleanup_transfers:
+  cron: "0 */4 * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "cleanup_transfers"
+  queue: "backend"
+
+cleanup_oauth_retired_refresh_tokens:
+  cron: "22 4 * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "cleanup_oauth_retired_refresh_tokens"
+  queue: "backend"
+
+forget_oauth_refresh_successors:
+  cron: "*/5 * * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "forget_oauth_refresh_successors"
+  queue: "backend"
+
+cleanup_lapsed_oauth_grants:
+  cron: "32 4 * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "cleanup_lapsed_oauth_grants"
+  queue: "backend"
+
+cleanup_oauth_redeemed_authorization_codes:
+  cron: "42 4 * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "cleanup_oauth_redeemed_authorization_codes"
+  queue: "backend"
+
+cleanup_delegated_oauth_tokens:
+  cron: "37 * * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "cleanup_delegated_oauth_tokens"
+  queue: "backend"
+
+cleanup_exports:
+  cron: "20 * * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "cleanup_exports"
+  queue: "backend"
+
+cleanup_imports:
+  cron: "25 * * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "cleanup_imports"
+  queue: "backend"
+
+cleanup_oauth_clients:
+  cron: "14 * * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "cleanup_oauth_clients"
+  queue: "backend"
+
+incineration:
+  cron: "16 */8 * * *"
+  class: "Account::IncinerateDueJob"
+  queue: "incineration"
+<% if defined?(Fizzy) && Fizzy.saas? %>
+
+# Metrics
+yabeda_actioncable:
+  cron: "* * * * *"
+  class: "ScheduledTaskJob"
+  args:
+    - "yabeda_actioncable"
+  queue: "backend"
+<% end %>

@@ -47,10 +47,11 @@ class Storage::ReconcileJobTest < ActiveJob::TestCase
   end
 
   test "job has concurrency limit by owner" do
-    job = Storage::ReconcileJob.new(@board)
-    # limits_concurrency is a Solid Queue feature
-    # Just verify the job can be instantiated and has the correct queue
-    assert_equal "backend", job.queue_name
+    assert_includes Storage::ReconcileJob.ancestors, ConcurrencyLimited
+    assert_not_nil Storage::ReconcileJob.concurrency_key
+    assert Storage::ReconcileJob.concurrency_coalesce
+    assert_equal false, Storage::ReconcileJob.get_sidekiq_options["retry"]
+    assert_equal "backend", Storage::ReconcileJob.new(@board).queue_name
   end
 
   test "job raises ReconcileAborted when reconcile fails" do

@@ -151,6 +151,20 @@ If you're using a provider other than AWS, you will also need some of the follow
 If your storage provider is on a different site than your Fizzy instance and doesn't return CORS headers on presigned URL responses, inline images may fail to load.
 In that case, set `SERVICE_WORKER_CORS_ENABLED=false` so the service worker fetches uploaded files without CORS mode.
 
+#### Redis or Valkey
+
+Fizzy uses Valkey (or Redis 7 and newer) for Action Cable and Sidekiq background jobs. Point both the web and job containers at the same instance with `REDIS_URL`:
+
+```sh
+docker run --env REDIS_URL=redis://valkey:6379/0 ...
+```
+
+If you want to isolate Action Cable and Sidekiq onto separate Redis databases or servers, set `CABLE_REDIS_URL` or `SIDEKIQ_REDIS_URL` to override `REDIS_URL` for either subsystem.
+
+Configure the Valkey or Redis server with `maxmemory-policy noeviction` and disk persistence (`--appendonly yes` or RDB snapshots).
+
+You can also tune worker counts explicitly with `WEB_CONCURRENCY` (Puma worker processes) and `SIDEKIQ_CONCURRENCY` (Sidekiq worker threads, default `5`). When using SQLite or local Active Storage, run the job container on the same host mounting the same `/rails/storage` volume as the web container.
+
 #### Multi-tenant mode
 
 By default, when you run the Fizzy Docker image you'll be limited to creating a single account (although that account can have as many users as you like).
@@ -194,10 +208,13 @@ services:
   web:
     image: ghcr.io/basecamp/fizzy:main
     restart: unless-stopped
+    depends_on:
+      valkey:
+        condition: service_healthy
     ports:
       - "80:80"
       - "443:443"
-    environment:
+    environment: &fizzy_env
       - SECRET_KEY_BASE=<the output of bin/rails secret>
       - TLS_DOMAIN=fizzy.example.com
       - BASE_URL=https://fizzy.example.com
@@ -207,9 +224,37 @@ services:
       - SMTP_PASSWORD=pass
       - VAPID_PRIVATE_KEY=myvapidprivatekey
       - VAPID_PUBLIC_KEY=myvapidpublickey
+      - REDIS_URL=redis://valkey:6379/0
+      - WEB_CONCURRENCY=2
+      - SIDEKIQ_CONCURRENCY=5
     volumes:
       - fizzy:/rails/storage
 
+  job:
+    image: ghcr.io/basecamp/fizzy:main
+    command: ["./bin/jobs"]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      valkey:
+        condition: service_healthy
+    environment: *fizzy_env
+    volumes:
+      - fizzy:/rails/storage
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    command: ["valkey-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - valkey:/data
+
 volumes:
   fizzy:
+  valkey:
 ```
