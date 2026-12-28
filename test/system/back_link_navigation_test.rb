@@ -59,4 +59,47 @@ class BackLinkNavigationTest < ApplicationSystemTestCase
 
     assert_selector "a.btn--back strong", text: "Back to Writebook"
   end
+
+  test "card back link still returns to global filter view after moving card to another column" do
+    sign_in_as(users(:kevin))
+
+    card = cards(:text)
+    other_column = card.board.columns.where.not(id: card.column_id).first
+    filter_url = cards_url(creator_ids: [ users(:kevin).id ])
+
+    visit filter_url
+    click_on card.title
+    assert_selector "a.btn--back strong", text: "Back to all boards"
+
+    within(".card__stages") { click_button other_column.name }
+    assert_selector ".card__column-name--current", text: /\A#{Regexp.escape(other_column.name)}\z/i
+
+    assert_selector "a.btn--back strong", text: "Back to all boards"
+    find("a.btn--back").click
+    assert_current_path filter_url, ignore_query: false
+  end
+
+  test "card back link still returns to global filter view after closing a card and refreshing" do
+    sign_in_as(users(:kevin))
+
+    card = cards(:text)
+    filter_url = cards_url(creator_ids: [ users(:kevin).id ])
+
+    visit filter_url
+    click_on card.title
+    assert_selector "a.btn--back strong", text: "Back to all boards"
+
+    within(".card__stages") { click_button "Done" }
+    assert_selector ".card-perma__closure-message", text: "Completed by"
+
+    execute_script(<<~JS)
+      window.addEventListener("turbo:morph", () => { document.documentElement.dataset.testMorphed = "true" }, { once: true })
+      Turbo.renderStreamMessage('<turbo-stream action="refresh"></turbo-stream>')
+    JS
+    assert_selector "html[data-test-morphed='true']"
+
+    assert_selector "a.btn--back strong", text: "Back to all boards"
+    find("a.btn--back").click
+    assert_current_path filter_url, ignore_query: false
+  end
 end
