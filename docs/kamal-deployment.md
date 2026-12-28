@@ -30,14 +30,15 @@ The config/deploy.yml has been mostly set up for you, but you'll need to fill ou
 To get started, the parts you need to change are all in the "About your deployment" section.
 We've added comments to that file to highlight what each setting needs to be, but the main ones are:
 
-- `servers/web`: Enter the hostname of the server you're deploying to here. This should be an address that you can access via `ssh`.
+- `servers/web` and `servers/job`: Enter the hostname of the server you're deploying to here. This should be an address that you can access via `ssh`. Keep `job` on the same host as `web` when using SQLite or local Active Storage.
 - `ssh/user`: If you access your server a `root` you can leave this alone; if you use a different user, set it here.
 - `proxy/ssl` and `proxy/host`: Kamal can set up SSL certificates for you automatically. To enable that, set the hostname again as `host`. If you don't want SSL for some reason, you can set `ssl: false` to turn it off.
 - `env/clear/BASE_URL`: The public URL of your Fizzy instance (e.g., `https://fizzy.example.com`). Used when generating links.
 - `env/clear/MAILER_FROM_ADDRESS`: This is the email address that Fizzy will send emails from. It should usually be an address from the same domain where you're running Fizzy.
 - `env/clear/SMTP_ADDRESS`: The address of an SMTP server that you can send email through. You can use a 3rd-party service for this, like Sendgrid or Postmark, in which case their documentation will tell you what to use for this.
 - `env/clear/MULTI_TENANT`: Set to `true` if you want to allow multiple accounts to sign up on your server (by default, Fizzy will allow you to create a single account).
-- `env/clear/JOB_POLLING_INTERVAL` and `env/clear/CABLE_POLLING_INTERVAL` (optional): The number of seconds between checks for new background jobs and for live updates. The default for both is `0.1`.
+- `env/clear/WEB_CONCURRENCY` and `env/clear/SIDEKIQ_CONCURRENCY`: Control the Puma worker count and Sidekiq thread count.
+- `accessories/valkey` and `env/clear/REDIS_URL`: Runs a private Valkey sidecar on Kamal's internal Docker network with AOF persistence and `noeviction` for Action Cable and Sidekiq. If you point `REDIS_URL` at an external or password-protected Valkey or Redis server instead, move `REDIS_URL` from `env/clear` to `env/secret` and store it in `.kamal/secrets`.
 
 Fizzy also requires a few environment variables to be set up, some of which contain secrets.
 The simplest way to do this is to put them in a file called `.kamal/secrets`.

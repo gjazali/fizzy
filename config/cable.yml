@@ -1,15 +1,28 @@
-cable: &cable
-  adapter: solid_cable
-  connects_to:
-    database:
-      writing: cable
-      reading: cable
-  polling_interval: <%= Float(ENV.fetch("CABLE_POLLING_INTERVAL", 0.1)) %>.seconds
-  message_retention: 1.day
+<% cable_redis_url = [ ENV["CABLE_REDIS_URL"], ENV["REDIS_URL"] ].map { |value| value.to_s.strip }.find { |value| !value.empty? } %>
+redis: &redis
+  adapter: redis
+  url: <%= cable_redis_url || "redis://localhost:6379/1" %>
+  reconnect_attempts: [ 0.1, 0.25, 0.5, 1, 2, 5 ]
 
-development: *cable
+development:
+  <% if cable_redis_url %>
+  <<: *redis
+  channel_prefix: fizzy_development
+  <% else %>
+  adapter: async
+  <% end %>
+
 test:
   adapter: test
-beta: *cable
-staging: *cable
-production: *cable
+
+beta:
+  <<: *redis
+  channel_prefix: fizzy_beta
+
+staging:
+  <<: *redis
+  channel_prefix: fizzy_staging
+
+production:
+  <<: *redis
+  channel_prefix: fizzy_production

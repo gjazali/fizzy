@@ -9,6 +9,11 @@ image: fizzy
 servers:
   web:
     - fizzy.example.com  # Set your server name here
+  job:
+    hosts:
+      - fizzy.example.com  # Keep on the same host as web when using SQLite or local Active Storage
+    cmd: ./bin/jobs
+    stop_timeout: 30
 
 # How you connect to your server
 ssh:
@@ -33,14 +38,23 @@ env:
     MAILER_FROM_ADDRESS: support@example.com # The email "from" address that Fizzy sends email from
     SMTP_ADDRESS: mail.example.com # The SMTP server you'll use to send email
     MULTI_TENANT: false # Set to true to allow multiple accounts to sign up
-    SOLID_QUEUE_IN_PUMA: true # Run background jobs in the app container
+    WEB_CONCURRENCY: 2 # Puma worker processes
+    SIDEKIQ_CONCURRENCY: 5 # Sidekiq worker threads
+    REDIS_URL: redis://fizzy-valkey:6379/0 # Move to env.secret if using an external or password-protected server
     # SINGLE_SIGN_ON_ISSUER: https://id.example.com # Optional single sign-on
     # SINGLE_SIGN_ON_CLIENT_ID: fizzy
     # SINGLE_SIGN_ON_PROVIDER_NAME: Acme SSO
     # SINGLE_SIGN_ON_ADMIN_GROUP: /fizzy/admins
     # SINGLE_SIGN_ON_ACCOUNT_ADMIN_SUBGROUP: admins
-    # JOB_POLLING_INTERVAL: 0.1 # Seconds between checks for new background jobs
-    # CABLE_POLLING_INTERVAL: 0.1 # Seconds between checks for live updates
+
+# Valkey sidecar for Action Cable and Sidekiq (private to Kamal's Docker network).
+accessories:
+  valkey:
+    image: valkey/valkey:8-alpine
+    role: web
+    cmd: valkey-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - "fizzy_valkey:/data"
 
 
 #-- General configuration --#

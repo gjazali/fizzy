@@ -50,9 +50,9 @@ class Storage::MaterializeJobTest < ActiveJob::TestCase
   end
 
   test "job has concurrency limit by owner" do
-    job = Storage::MaterializeJob.new(@account)
-    # limits_concurrency is a Solid Queue feature
-    # Just verify the job can be instantiated and has the correct queue
-    assert_equal "backend", job.queue_name
+    assert_includes Storage::MaterializeJob.ancestors, ConcurrencyLimited
+    assert_not_nil Storage::MaterializeJob.concurrency_key
+    assert Storage::MaterializeJob.concurrency_coalesce
+    assert_equal "backend", Storage::MaterializeJob.new(@account).queue_name
   end
 end

@@ -7,12 +7,6 @@ pidfile ENV.fetch("PIDFILE", "tmp/pids/server.pid")
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
 
-# Only production configures a queue database, so a local supervisor dies on the missing
-# solid_queue_recurring_tasks and takes Puma down with it.
-unless Fizzy.saas? || Rails.env.local? || ENV["SOLID_QUEUE_IN_PUMA"] == "false"
-  plugin :solid_queue
-end
-
 # Expose Prometheus metrics at http://0.0.0.0:9394/metrics (SaaS only).
 # In dev, bound to loopback instead by PROMETHEUS_EXPORTER_URL in .mise.toml.
 if Fizzy.saas?

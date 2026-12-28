@@ -18,9 +18,10 @@ gem "turbo-rails", github: "hotwired/turbo-rails", branch: "offline-cache"
 gem "bootsnap", require: false
 gem "kamal", require: false
 gem "puma", "~> 8.2"
-gem "solid_cable", "~> 4.1"
+gem "redis-client"
+gem "sidekiq", "~> 8.0"
+gem "sidekiq-cron", "~> 2.4"
 gem "solid_cache", "~> 1.0"
-gem "solid_queue", "~> 1.7"
 gem "sqlite3", ">= 2.0"
 gem "thruster", require: false
 gem "mysql2", "~> 0.5"
@@ -49,7 +50,6 @@ gem "useragent", bc: "useragent"
 
 # Operations
 gem "autotuner"
-gem "mission_control-jobs"
 gem "stackprof"
 gem "benchmark" # indirect dependency, being removed from Ruby 3.5 stdlib so here to quash warnings
 
