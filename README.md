@@ -1,7 +1,16 @@
 # Fizzy
 
-This is the source code of [Fizzy](https://fizzy.do/), the Kanban tracking tool for issues and ideas by [37signals](https://37signals.com).
+> [!NOTE]
+> This is a fork of Fizzy that I maintain for a number of fixes and improvements on top of the upstream version:
+>
+> - [upstream-pr/fix/board-refresh](https://github.com/gjazali/fizzy/tree/upstream-pr/fix/board-refresh): Fixed an issue in long columns where if you open a card and then delete it or move it to another board, the card can still show up on the board when you go back.
+> - [upstream-pr/fix/board-navigation](https://github.com/gjazali/fizzy/tree/upstream-pr/fix/board-navigation): Fixed an issue where opening a card from a filtered view (e.g., cards assigned to me under All Boards), changing the card to another column, and then going back causes a return to the card's own board instead of back to the filtered view.
+> - [upstream-pr/feat/cable-and-jobs-sidecar](https://github.com/gjazali/fizzy/tree/upstream-pr/feat/cable-and-jobs-sidecar): Highly improved idle resource consumption by moving the Action Cable and Active Job from database polling to Valkey and Sidekiq. Before this, Solid Cable and Solid Queue relied on high-frequency database polling at an interval of 0.1 seconds each.
+> - [upstream-pr/feat/sso-support](https://github.com/gjazali/fizzy/tree/upstream-pr/feat/sso-support): Adds support for OpenID Connect (OIDC) single sign-on, including support for access management based on groups.
+>
+> I intend to regularly pull changes from upstream to keep this fork updated.
 
+This is the source code of [Fizzy](https://fizzy.do/), the Kanban tracking tool for issues and ideas by [37signals](https://37signals.com).
 
 ## Running your own Fizzy instance
 
