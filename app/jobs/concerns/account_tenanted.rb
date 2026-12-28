@@ -18,7 +18,7 @@ module AccountTenanted
   end
 
   def serialize
-    super.merge({ "account" => @account&.to_gid })
+    super.merge({ "account" => @account&.to_gid&.to_s || @account_gid&.to_s })
   end
 
   def deserialize(job_data)
